@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.pankajkc.rgbmix" android:versionCode="7" android:versionName="1.6">
+    <!-- 29 is the last target where the ordinary storage permission also covers replacing photos. With 30 or more, Android asks the user before every deletion. -->
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="29"/>
+    <!-- Lets the squeezed photo keep the place where the original was taken. -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/>
+    <!-- Android 12 and later: a second way to replace photos without a question, if a phone refuses the first. -->
+    <uses-permission android:name="android.permission.MANAGE_MEDIA"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <!-- No INTERNET permission: photos cannot leave the phone unless you share them. -->
+    <application android:label="RGBMix" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:largeHeap="true" android:extractNativeLibs="true" android:fullBackupContent="true"><!-- build.sh turns fullBackupContent into requestLegacyExternalStorage, a name the Ubuntu SDK does not know yet -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|layoutDirection|locale">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
+            <!-- Chats and file managers hand over .rgm files as "unknown binary file". -->
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:mimeType="application/octet-stream"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.rgm"/></intent-filter>
+        </activity>
+        <provider android:name=".ShareProvider" android:authorities="com.pankajkc.rgbmix.share" android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>
